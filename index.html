@@ -245,6 +245,38 @@
   .rows li:active{background:var(--cobalt);color:#fff}
   .rows li.add{color:var(--oxblood)}
   .whosub{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--oxblood);margin:18px 0 6px;border-bottom:1.5px solid var(--line);padding-bottom:2px}
+  .spark-box{border:2px dashed var(--ochre);border-radius:14px;padding:10px 12px;background:#f7efe2}
+  .spark-box.on{border-style:solid;background:#fbf1df}
+  .spark-toggle{width:100%;background:transparent;box-shadow:none;border:none;color:var(--umber);font-size:1rem;padding:4px}
+  .spark-box.on .spark-toggle{text-align:left;color:var(--oxblood)}
+  .spark-q{font-weight:700;font-size:.85rem;margin:10px 0 6px}
+  .levels,.kinds{display:flex;flex-wrap:wrap;gap:6px}
+  .levels button,.kinds button{box-shadow:none;border-width:1.5px;padding:6px 11px;font-size:.85rem;background:var(--canvas-2)}
+  .levels button.on{background:var(--ochre);color:var(--ink)}
+  .kinds button.on{background:var(--cobalt);color:#fff}
+  .kinds button.add{border-style:dashed;background:transparent;color:var(--oxblood)}
+  .intro{margin:-4px 0 12px;color:var(--slate);font-size:.9rem}
+  .range{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+  .range button{box-shadow:none;border-width:1.5px;padding:5px 12px;font-size:.82rem}
+  .range button.on{background:var(--oxblood);color:#fff}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}
+  .stat{background:var(--canvas-2);border:2px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+  .stat b{display:block;font-size:1.5rem;color:var(--oxblood);font-family:"Iowan Old Style",Palatino,Georgia,serif}
+  .stat span{font-size:.75rem;color:var(--slate);font-weight:600}
+  .notes{background:var(--oxblood-2);color:var(--canvas-2);border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+  .notes h3{margin:0 0 6px;font-size:1rem;color:var(--ochre);font-family:"Iowan Old Style",Palatino,Georgia,serif}
+  .notes ul{margin:0;padding-left:18px;line-height:1.5;font-size:.92rem}
+  .bars h3,.sparklist h3{font-family:"Iowan Old Style",Palatino,Georgia,serif;color:var(--oxblood);font-size:1.05rem;margin:14px 0 8px}
+  .bar{display:grid;grid-template-columns:120px 1fr 28px;align-items:center;gap:8px;margin:6px 0;font-size:.88rem;font-weight:600}
+  .bar .track{height:14px;background:var(--canvas-2);border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+  .bar .fill{height:100%;background:linear-gradient(90deg,var(--ochre),var(--rust))}
+  .bar .n{text-align:right;color:var(--slate)}
+  .sparklist ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .sparklist li{background:var(--canvas-2);border:1.5px solid var(--line);border-left:6px solid var(--ochre);border-radius:8px;padding:9px 11px;cursor:pointer;font-size:.9rem}
+  .sparklist li .lv{float:right}
+  .sparklist li .why{font-style:italic;color:var(--umber);margin-top:3px}
+  .sparklist li .tg{font-size:.75rem;color:var(--slate);margin-top:3px}
+  .chip.spark{background:var(--ochre)}
   .toast{
     position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
     background:var(--ink);color:var(--canvas-2);padding:10px 18px;border-radius:999px;
@@ -262,7 +294,9 @@
     .compose{flex-direction:column}
     .bigmic{flex:0 0 auto;flex-direction:row;padding:12px}
     .lp-row{grid-template-columns:1fr}
-    .tab{padding:9px 12px;font-size:.92rem}
+    .tab{padding:8px 9px;font-size:.84rem;white-space:nowrap}
+    .tabs{gap:4px;margin-left:6px}
+    .bar{grid-template-columns:100px 1fr 24px}
   }
 
   @media print{
@@ -287,6 +321,7 @@
   <nav class="tabs" role="tablist">
     <button class="tab active" data-view="log" role="tab">✎ Log<span class="long"> a moment</span></button>
     <button class="tab" data-view="people" role="tab">👥 People</button>
+    <button class="tab" data-view="sparks" role="tab">✨ Sparks</button>
     <button class="tab" data-view="browse" role="tab">📖 Browse<span class="long"> &amp; export</span></button>
   </nav>
 
@@ -296,6 +331,15 @@
       <div id="logWho"></div>
     </div>
     <div id="lRecent"></div>
+  </section>
+
+  <section class="panel" id="sparksView" hidden>
+    <h2>What sparks you <button class="small" id="sparkExport">Export</button></h2>
+    <p class="intro">Moments that lit you up, and the patterns they make over time.</p>
+    <div class="range" id="sparkRange">
+      <button data-range="30">30 days</button><button data-range="90" class="on">90 days</button><button data-range="365">Year</button><button data-range="0">All</button>
+    </div>
+    <div id="sparkBody"></div>
   </section>
 
   <section class="panel" id="peopleView" hidden>
@@ -339,6 +383,21 @@
         </button>
       </div>
       <span class="hint" id="micHint" style="margin-top:-6px"></span>
+      <div class="spark-box" id="sparkBox">
+        <button type="button" class="spark-toggle" id="sparkToggle">✨ This sparked me</button>
+        <div id="sparkFields" hidden>
+          <div class="spark-q">How much?</div>
+          <div class="levels" id="sparkLevels">
+            <button type="button" data-level="1">✨ A spark</button>
+            <button type="button" data-level="2">✨✨ A glow</button>
+            <button type="button" data-level="3">✨✨✨ Lit me up</button>
+          </div>
+          <div class="spark-q">What kind? <span class="hint">pick any</span></div>
+          <div class="kinds" id="sparkKinds"></div>
+          <div class="spark-q">Why did it matter? <span class="hint">optional</span></div>
+          <input type="text" id="sparkWhy" placeholder="What about it moved you?">
+        </div>
+      </div>
       <div class="lp-row">
         <label>When
           <div class="datebtns">
@@ -614,9 +673,10 @@
       if (yr !== lastYear) { html += `<div class="year-head">${yr}</div>`; lastYear = yr; }
       const long = e.body.length > 420 || e.body.split('\n').length > 5;
       const open = expanded.has(e.id);
-      const chips = e.people.length
+      const sparkChip = e.spark ? `<span class="chip spark">${LEVEL[e.spark.level]} Spark${(e.spark.kinds || []).length ? ' · ' + e.spark.kinds.map(esc).join(', ') : ''}</span>` : '';
+      const chips = sparkChip + (e.people.length
         ? e.people.map(id => personById(id)).filter(Boolean).map(p => `<span class="chip">${esc(p.name)}</span>`).join('')
-        : `<span class="chip me">Just me</span>`;
+        : `<span class="chip me">Just me</span>`);
       const edited = e.updatedAt && e.updatedAt !== e.loggedAt ? ` · edited ${fmtStamp(e.updatedAt)}` : '';
       html += `<article class="entry">
         <div class="entry-top">
@@ -632,6 +692,90 @@
     $('#entries').innerHTML = html;
   }
 
+  // ---------- sparks ----------
+  const SPARK_KINDS = ['Creating', 'Learning', 'Solving a problem', 'Helping someone', 'Teaching', 'Deep conversation',
+                       'Nature', 'Movement', 'Beauty & art', 'Reflection', 'Play', 'Accomplishment'];
+  const LEVEL = { 1: '✨', 2: '✨✨', 3: '✨✨✨' };
+  let sparkState = null;   // {level, kinds:Set} while the card is open
+  const allKinds = () => { const set = new Set(SPARK_KINDS); db.entries.forEach(e => (e.spark?.kinds || []).forEach(k => set.add(k))); return [...set]; };
+  function renderSparkCard() {
+    const on = !!sparkState;
+    $('#sparkBox').classList.toggle('on', on);
+    $('#sparkFields').hidden = !on;
+    $('#sparkToggle').textContent = on ? '✨ This sparked me  ·  tap to undo' : '✨ This sparked me';
+    if (!on) return;
+    document.querySelectorAll('#sparkLevels button').forEach(b => b.classList.toggle('on', +b.dataset.level === sparkState.level));
+    $('#sparkKinds').innerHTML = allKinds().map(k => `<button type="button" data-kind="${esc(k)}" class="${sparkState.kinds.has(k) ? 'on' : ''}">${esc(k)}</button>`).join('') +
+      `<button type="button" class="add" data-kindadd>+ Add</button>`;
+  }
+  $('#sparkToggle').addEventListener('click', () => { sparkState = sparkState ? null : { level: 2, kinds: new Set() }; renderSparkCard(); });
+  $('#sparkLevels').addEventListener('click', e => { const b = e.target.closest('[data-level]'); if (!b) return; sparkState.level = +b.dataset.level; renderSparkCard(); });
+  $('#sparkKinds').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if ('kindadd' in b.dataset) {
+      const k = (prompt('Name a new kind of spark:') || '').trim();
+      if (k) { sparkState.kinds.add(k); if (!SPARK_KINDS.includes(k)) SPARK_KINDS.push(k); }
+    } else { const k = b.dataset.kind; sparkState.kinds.has(k) ? sparkState.kinds.delete(k) : sparkState.kinds.add(k); }
+    renderSparkCard();
+  });
+
+  let sparkRange = 90;
+  function renderSparks() {
+    const cutoff = sparkRange ? dayISO(sparkRange) : '0000';
+    const list = db.entries.filter(e => e.spark && e.date >= cutoff).sort((a, b) => b.date.localeCompare(a.date) || b.loggedAt.localeCompare(a.loggedAt));
+    if (!list.length) {
+      $('#sparkBody').innerHTML = `<div class="empty">No sparks ${sparkRange ? 'in this period' : 'yet'}.<br><br>When something lights you up, log it and tap <strong>✨ This sparked me</strong> — or tap <strong>✨ A spark</strong> on the Log page.</div>`;
+      return;
+    }
+    const kindScore = new Map(), kindCount = new Map(), whoCount = new Map();
+    let alone = 0, levels = 0;
+    for (const e of list) {
+      levels += e.spark.level;
+      for (const k of e.spark.kinds || []) { kindScore.set(k, (kindScore.get(k) || 0) + e.spark.level); kindCount.set(k, (kindCount.get(k) || 0) + 1); }
+      if (!e.people.length) alone++;
+      for (const id of e.people) { const n = personById(id)?.name; if (n) whoCount.set(n, (whoCount.get(n) || 0) + 1); }
+    }
+    const kinds = [...kindScore].sort((a, b) => b[1] - a[1]);
+    const who = [['On my own', alone], ...[...whoCount].sort((a, b) => b[1] - a[1])].filter(x => x[1]).slice(0, 6);
+    const bars = (rows, max) => rows.map(([k, v]) => `<div class="bar"><span>${esc(k)}</span><div class="track"><div class="fill" style="width:${Math.max(6, v / max * 100)}%"></div></div><span class="n">${v}</span></div>`).join('');
+
+    // pattern notes
+    const notes = [];
+    if (kinds.length) notes.push(`<b>${esc(kinds[0][0])}</b>${kinds[1] ? ` and <b>${esc(kinds[1][0])}</b>` : ''} spark you most${kinds[1] ? '' : ''}.`);
+    const fires = list.filter(e => e.spark.level === 3);
+    if (fires.length) {
+      const fk = new Map(); fires.forEach(e => (e.spark.kinds || []).forEach(k => fk.set(k, (fk.get(k) || 0) + 1)));
+      const top = [...fk].sort((a, b) => b[1] - a[1])[0];
+      notes.push(`${fires.length} moment${fires.length === 1 ? '' : 's'} truly lit you up${top ? ` — most often <b>${esc(top[0])}</b>` : ''}.`);
+    }
+    const share = Math.round(alone / list.length * 100);
+    notes.push(share >= 60 ? `Most of your sparks (${share}%) happen <b>on your own</b>.` : share <= 40 ? `Most of your sparks (${100 - share}%) happen <b>with other people</b>${whoCount.size ? ` — especially ${esc([...whoCount].sort((a, b) => b[1] - a[1])[0][0])}` : ''}.` : `Your sparks are split between time alone and time with others.`);
+    const dow = new Array(7).fill(0); list.forEach(e => { const [y, m, d] = e.date.split('-').map(Number); dow[new Date(y, m - 1, d).getDay()]++; });
+    const wk = dow[0] + dow[6], wd = list.length - wk;
+    if (list.length >= 5) notes.push(wk / 2 > wd / 5 * 1.5 ? 'Weekends bring more sparks than weekdays.' : wd / 5 > wk / 2 * 1.5 ? 'Weekdays bring more sparks than weekends.' : 'Sparks show up across the whole week.');
+
+    $('#sparkBody').innerHTML = `
+      <div class="stats">
+        <div class="stat"><b>${list.length}</b><span>sparks</span></div>
+        <div class="stat"><b>${fires.length}</b><span>lit me up</span></div>
+        <div class="stat"><b>${(levels / list.length).toFixed(1)}</b><span>avg strength</span></div>
+      </div>
+      <div class="notes"><h3>Patterns so far</h3><ul>${notes.map(n => `<li>${n}</li>`).join('')}</ul></div>
+      ${kinds.length ? `<div class="bars"><h3>What lights you up</h3>${bars(kinds.slice(0, 8), kinds[0][1])}<div class="hint">Weighted by strength — a "Lit me up" counts 3×.</div></div>` : ''}
+      <div class="bars"><h3>Who you're with</h3>${bars(who, Math.max(...who.map(x => x[1])))}</div>
+      <div class="sparklist"><h3>Your sparks</h3><ul>${list.map(e => {
+        const w = e.people.map(id => personById(id)?.name).filter(Boolean).join(', ') || 'On my own';
+        return `<li data-edit="${e.id}"><span class="lv">${LEVEL[e.spark.level]}</span><b>${esc(fmtDate(e.date).replace(/^\w+, /, ''))}</b> · ${esc(w)}<div>${esc(e.title || e.body.slice(0, 110))}</div>${e.spark.why ? `<div class="why">“${esc(e.spark.why)}”</div>` : ''}${(e.spark.kinds || []).length ? `<div class="tg">${e.spark.kinds.map(esc).join(' · ')}</div>` : ''}</li>`;
+      }).join('')}</ul></div>`;
+  }
+  $('#sparkRange').addEventListener('click', e => {
+    const b = e.target.closest('[data-range]'); if (!b) return;
+    sparkRange = +b.dataset.range;
+    document.querySelectorAll('#sparkRange button').forEach(x => x.classList.toggle('on', x === b));
+    renderSparks();
+  });
+  $('#sparkExport').addEventListener('click', () => openExport('sparks'));
+
   // ---------- log view ----------
   let addingFromLog = false;
   const dayISO = back => { const d = new Date(); d.setDate(d.getDate() - back); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
@@ -640,7 +784,8 @@
     const people = sortedPeople();
     const freq = people.filter(p => p.frequent), rest = people.filter(p => !p.frequent);
     const face = p => `<button type="button" class="face" data-pick="${p.id}"><div class="av" style="background:${colorFor(p.id)}">${esc(initials(p.name))}</div><span>${esc(p.name)}</span></button>`;
-    const me = `<button type="button" class="face" data-pick="me"><div class="av" style="background:var(--ochre);color:var(--ink)">Me</div><span>Just me</span></button>`;
+    const me = `<button type="button" class="face" data-pick="me"><div class="av" style="background:var(--ochre);color:var(--ink)">Me</div><span>Just me</span></button>` +
+               `<button type="button" class="face" data-pick="spark"><div class="av" style="background:#fbf1df;color:var(--rust);border-color:var(--ochre)">✨</div><span>A spark</span></button>`;
     $('#logWho').innerHTML =
       `<div class="faces">${freq.map(face).join('')}${me}</div>` +
       (freq.length ? `<div class="whosub">Everyone else</div>` : '') +
@@ -660,19 +805,25 @@
     $('#logView').hidden = v !== 'log';
     $('#browseView').hidden = v !== 'browse';
     $('#peopleView').hidden = v !== 'people';
+    $('#sparksView').hidden = v !== 'sparks';
     window.scrollTo(0, 0);
   }
   document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => showView(t.dataset.view)));
 
-  function render() { renderPeople(); renderEntries(); renderLogWho(); renderRecent(); }
+  function render() { renderPeople(); renderEntries(); renderLogWho(); renderRecent(); renderSparks(); }
 
   // ---------- entry dialog ----------
-  function openEntry(id, preset) {
+  function openEntry(id, preset, asSpark) {
     stopDictation();
     editingEntry = id ? db.entries.find(e => e.id === id) : null;
     const pre = preset || [];
     $('#entryDlgTitle').textContent = editingEntry ? 'Edit moment'
+      : asSpark ? 'Something that sparked me'
       : pre.length ? 'A moment with ' + pre.map(x => personById(x)?.name).join(', ') : 'A moment of my own';
+    const sp = editingEntry?.spark;
+    sparkState = sp ? { level: sp.level, kinds: new Set(sp.kinds || []) } : asSpark ? { level: 2, kinds: new Set() } : null;
+    $('#sparkWhy').value = sp?.why || '';
+    renderSparkCard();
     $('#eDate').value = editingEntry ? editingEntry.date : todayISO();
     $('#eTitle').value = editingEntry ? editingEntry.title : '';
     $('#eBody').value = editingEntry ? editingEntry.body : '';
@@ -687,7 +838,7 @@
       : `Log date will be recorded as now (${fmtStamp(new Date().toISOString())}).`;
     $('#micHint').textContent = '';
     $('#entryDlg').showModal();
-    $('#entryDlg').dataset.start = JSON.stringify([$('#eBody').value, $('#eTitle').value]);
+    $('#entryDlg').dataset.start = JSON.stringify([$('#eBody').value, $('#eTitle').value, $('#sparkWhy').value]);
     { const t = $('#eBody'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }  // same tap, so iPhone raises the keyboard right away
     if (IS_IOS) $('#micHint').textContent = 'Tap the 🎤 on your keyboard (bottom right) and talk.';
   }
@@ -700,12 +851,16 @@
     if (!body && !title) { toast('Write or dictate something first'); return; }
     const people = [...$('#ePeople').querySelectorAll('input:checked')].map(i => i.value);
     const now = new Date().toISOString();
+    const spark = sparkState ? { level: sparkState.level, kinds: [...sparkState.kinds], why: $('#sparkWhy').value.trim() } : null;
     if (editingEntry) {
       Object.assign(editingEntry, { date: $('#eDate').value || editingEntry.date, title, body, people, updatedAt: now });
+      if (spark) editingEntry.spark = spark; else delete editingEntry.spark;
     } else {
-      db.entries.push({ id: uid(), date: $('#eDate').value || todayISO(), title, body, people, loggedAt: now, updatedAt: now });
+      const e = { id: uid(), date: $('#eDate').value || todayISO(), title, body, people, loggedAt: now, updatedAt: now };
+      if (spark) e.spark = spark;
+      db.entries.push(e);
     }
-    save(); $('#entryDlg').close(); render(); toast('Saved');
+    save(); $('#entryDlg').close(); render(); toast(spark ? 'Spark saved ✨' : 'Saved');
   });
 
   $('#eDelete').addEventListener('click', () => {
@@ -830,6 +985,7 @@
   let exportTarget = null;
   function buildExport() {
     const id = exportTarget;
+    if (id === 'sparks') return buildSparkExport();
     const name = id === 'me' ? 'Just me' : personById(id).name;
     const p = id === 'me' ? null : personById(id);
     const order = $('#expOrder').value;
@@ -851,6 +1007,26 @@
       lines.push('', e.body, '', '────────────────────────────────────────');
     }
     return { text: lines.join('\n'), name };
+  }
+  function buildSparkExport() {
+    const order = $('#expOrder').value;
+    const showLogged = $('#expLogged').value === 'yes';
+    const list = db.entries.filter(e => e.spark)
+      .sort((a, b) => (a.date.localeCompare(b.date) || a.loggedAt.localeCompare(b.loggedAt)) * (order === 'asc' ? 1 : -1));
+    const label = { 1: 'A spark', 2: 'A glow', 3: 'Lit me up' };
+    const lines = ['THE COMPANY KEPT — What sparks me',
+      `${list.length} spark${list.length === 1 ? '' : 's'} · exported ${new Date().toLocaleDateString(undefined, { year:'numeric', month:'long', day:'numeric' })}`,
+      '', '────────────────────────────────────────'];
+    for (const e of list) {
+      lines.push('', fmtDate(e.date) + (e.title ? ' — ' + e.title : ''));
+      lines.push(`${LEVEL[e.spark.level]} ${label[e.spark.level]}${(e.spark.kinds || []).length ? ' · ' + e.spark.kinds.join(', ') : ''}`);
+      const w = e.people.map(x => personById(x)?.name).filter(Boolean);
+      lines.push('With: ' + (w.length ? w.join(', ') : 'on my own'));
+      if (e.spark.why) lines.push('Why it mattered: ' + e.spark.why);
+      if (showLogged) lines.push('Logged ' + fmtStamp(e.loggedAt));
+      lines.push('', e.body, '', '────────────────────────────────────────');
+    }
+    return { text: lines.join('\n'), name: 'Sparks' };
   }
   function openExport(id) {
     exportTarget = id;
@@ -903,6 +1079,7 @@
     const t = ev.target.closest('[data-pick],[data-addlog],[data-freq],[data-export],[data-editp],[data-edit],[data-toggle],[data-clear],[data-close],[data-filter]');
     if (!t) return;
     if (t.dataset.export) { ev.stopPropagation(); openExport(t.dataset.export); return; }
+    if (t.dataset.pick === 'spark') return openEntry(null, [], true);
     if (t.dataset.pick) return openEntry(null, t.dataset.pick === 'me' ? [] : [t.dataset.pick]);
     if ('addlog' in t.dataset) { addingFromLog = true; return openPerson(); }
     if (t.dataset.freq) { ev.stopPropagation(); const p = personById(t.dataset.freq); p.frequent = !p.frequent; p.updatedAt = nowISO(); save(); render(); toast(p.frequent ? p.name + ' marked Frequent' : p.name + ' removed from Frequent'); return; }
@@ -914,7 +1091,7 @@
     if ('filter' in t.dataset) { filterPerson = t.dataset.filter || null; render(); return showView('browse'); }
   });
   $('#entryDlg').addEventListener('close', stopDictation);
-  const entryDirty = () => JSON.stringify([$('#eBody').value, $('#eTitle').value]) !== $('#entryDlg').dataset.start;
+  const entryDirty = () => JSON.stringify([$('#eBody').value, $('#eTitle').value, $('#sparkWhy').value]) !== $('#entryDlg').dataset.start;
   $('#entryDlg').addEventListener('cancel', ev => { if (entryDirty() && !confirm('Discard this moment?')) ev.preventDefault(); });
   $('#personDlg').addEventListener('close', () => { addingFromLog = false; });
 
